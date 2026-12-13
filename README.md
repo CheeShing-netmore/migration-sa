@@ -180,10 +180,12 @@ tail -f /var/log/rat-watch.log
 ```
 - Cloudcell
 ```
+mount -o rw,remount /;rm /var/log/ranproxy_fwd*log -vf
 curl -s https://docs.netmoregroup.com/downloads/rat/netmore-rat-installer.sh -o /tmp/nrat.sh && sh /tmp/nrat.sh
 grep enabled /app/rat/etc/configuration.sh
 sed -i 's/ssh_enabled="no"/ssh_enabled="yes"/g' /user/rat/etc/configuration.sh && grep enabled /app/rat/etc/configuration.sh && sv restart rat
 sed -i 's/ssh_enabled="no"/ssh_enabled="yes"/g' /user/rat/etc/configuration.sh && grep enabled /app/rat/etc/configuration.sh && sv stop rat
+sv restart rat & tail -f /var/log/rat-watch.log
 tail -f /var/log/rat-watch.log
 sv restart rat
 ```
