@@ -145,3 +145,13 @@ ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini gateways.yaml --limit
 ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini migration.yaml --limit B0FD0B70025E0000,B0FD0B7001480000,B0FD0B7000F80000,B0FD0B7001A10000,B0FD0B70004A0000,B0FD0B7000470000,B0FD0B70027E0000,B0FD0B7004280000
 ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini migration.yaml -e migrate=true --limit B0FD0B70025E0000,B0FD0B7001480000,B0FD0B7000F80000,B0FD0B7001A10000,B0FD0B70004A0000,B0FD0B7000470000,B0FD0B70027E0000,B0FD0B7004280000
 ```
+
+# Monitoring
+The switch --local is making a copy of all the needed files to the subdir **monitor**
+
+```
+./gateway-status.v3.py -c sa.json
+```
+
+It will create an HTML file, with the status of each batch **gateway-status.html**
+First run is longer as it creates a cache of each UUID which are suspended in suspended.csv

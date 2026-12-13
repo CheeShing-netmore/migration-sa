@@ -162,16 +162,20 @@ def add_status_files(status_path, partner_id, filename):
     Path(status_path).write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
 
 
-def scp_status(status_path, outdir, dest):
+def local_copy(files, monitor_dir):
+    """Copy files into the monitor subdir (used instead of scp with --local)."""
+    monitor_dir.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        shutil.copyfile(f, monitor_dir / Path(f).name)
+        print(f"copied {f} -> {monitor_dir}")
+
+
+def scp_status(status_path, outdir, dest, local=False):
     """scp the status config and every file listed in service_accounts to status_destination."""
     status = load_config(status_path)
-    if not dest:
+    if not dest and not local:
         print("warning: no status_destination in --config file, skipping scp", file=sys.stderr)
         return
-    try:
-        target = f"{dest['user']}@{dest['hostname']}:{dest['path']}"
-    except KeyError as e:
-        sys.exit(f"error: status_destination is missing {e}")
     files = [str(status_path)]
     for acc in status.get("credentials", {}).get("service_accounts", []):
         for name in acc.get("files", []):
@@ -180,6 +184,12 @@ def scp_status(status_path, outdir, dest):
                 sys.exit(f"error: listed file not found: {f}")
             if str(f) not in files:
                 files.append(str(f))
+    if local:
+        return local_copy(files, Path(outdir) / "monitor")
+    try:
+        target = f"{dest['user']}@{dest['hostname']}:{dest['path']}"
+    except KeyError as e:
+        sys.exit(f"error: status_destination is missing {e}")
     cmd = ["scp", *files, target]
     print("running:", " ".join(cmd))
     if subprocess.run(cmd).returncode != 0:
@@ -203,7 +213,7 @@ def main():
     p.add_argument("--prefix", required=True, help="output file prefix")
     p.add_argument("--status", "-s", help="status page configuration json (e.g. sa.json), copied to outdir (same filename); with --eui the xlsx is added to credentials.service_accounts")
     p.add_argument("--eui", help="CSV/XLSX file with a MAC or 'MAC EUI (Everynet)' column, optionally 'GTW EUI' and 'LRR-UUID' (e.g. GTWs_CE.xlsx); creates <prefix>-<infile>.csv and .xlsx; its Lat/Lon/Altitude/RF-Region-ID (matched on LRR-UUID) fill empty values in the tpe-import-gw csv; altitude defaults to 0")
-    p.add_argument("--no-scp", action="store_true", help="do not scp files to status_destination / migration_destination")
+    p.add_argument("--local", "--no-scp", dest="local", action="store_true", help="do not scp; copy the files that would be scp'd to <outdir>/monitor instead")
     p.add_argument("--outdir", "-o", default=".", help="output directory (default: .)")
     args = p.parse_args()
 
@@ -255,15 +265,15 @@ def main():
         if args.status:
             add_status_files(dst, partner_id, xlsx_out.name)
             print(f"updated {dst}")
-            if not args.no_scp:
-                scp_status(dst, outdir, cfg.get("status_destination"))
+            scp_status(dst, outdir, cfg.get("status_destination"), args.local)
 
-    if not args.no_scp:
-        scp_migration(sorted(outdir.glob(f"{args.prefix}-*.csv")), cfg.get("migration_destination"))
+    scp_migration(sorted(outdir.glob(f"{args.prefix}-*.csv")), cfg.get("migration_destination"), args.local, outdir)
 
 
-def scp_migration(files, dest):
+def scp_migration(files, dest, local=False, outdir=Path(".")):
     """scp the generated CSV files to migration_destination."""
+    if local:
+        return local_copy(files, Path(outdir) / "monitor")
     if not dest:
         print("warning: no migration_destination in --config file, skipping scp", file=sys.stderr)
         return
