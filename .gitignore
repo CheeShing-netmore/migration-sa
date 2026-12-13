@@ -7,5 +7,6 @@ hosts/*
 *.xlsx
 .~lock.*
 __pycache__/*
-
-
+monitor/*html
+monitor/*log
+*log
