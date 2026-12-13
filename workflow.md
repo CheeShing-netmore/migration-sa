@@ -18,7 +18,7 @@ wrote GTWs_20261211.ics.csv (61 gateways)
 
 - Prepare the batch call #1
 ```
-$ ./prepare-migration.py -c platform-sa-netmore-sa-public-network.json -i GTWs_20261211.ics.csv --prefix 2026-12-12 --eui GTWs_20261211.xlsx --status sa.json
+$ ./prepare-migration.py -c platform-sa-netmore-sa-public-network.json -i GTWs_20261211.ics.csv --prefix 2026-12-12 --eui GTWs_20261211.xlsx --status sa.json --local
 wrote 2026-12-12-tpe-import.json
 wrote 2026-12-12-tpe-import-gw.csv (61 gateways)
 wrote 2026-12-12-ics-precommission.csv
@@ -26,33 +26,27 @@ wrote sa.json
 wrote 2026-12-12-GTWs_20261211.ics.csv (61 rows, 0 without EUI)
 wrote 2026-12-12-GTWs_20261211.ics.xlsx
 updated sa.json
-running: scp sa.json cloudcell-2026-12-04-GTWs_NTL_RN_20261203.ics.xlsx test2-netmore-sa-public-network-SA-Migration_Netmore_SA.xlsx lab-2026-12-04-GTWs_test_TPE_Info.ics.xlsx cloudcell-2026-12-08-netmore-sa-public-network-SA-Migration_Netmore_SA_GTW_20261206.xlsx cloudcell-2026-12-09-GTWs_20261208.ics.xlsx cloudcell-2026-12-10-GTWs_20261209.ics.xlsx tektelic-2026-12-10-GTWs_20261209_tek.ics.xlsx cloudcell-2026-12-11-GTWs_20261210.ics.xlsx cloudcell-2026-12-11-GTWs_20261210_odu.ics.xlsx 2026-12-12-GTWs_20261211.ics.xlsx ycawidro@shuttle.home:~/dev/migration-sa/
-sa.json                                                                                                                                                                                                     100% 1011   519.3KB/s   00:00    
-cloudcell-2026-12-04-GTWs_NTL_RN_20261203.ics.xlsx                                                                                                                                                          100% 5304     2.0MB/s   00:00    
-test2-netmore-sa-public-network-SA-Migration_Netmore_SA.xlsx                                                                                                                                                100% 5979     2.8MB/s   00:00    
-lab-2026-12-04-GTWs_test_TPE_Info.ics.xlsx                                                                                                                                                                  100% 5204     1.1MB/s   00:00    
-cloudcell-2026-12-08-netmore-sa-public-network-SA-Migration_Netmore_SA_GTW_20261206.xlsx                                                                                                                    100% 6125     3.0MB/s   00:00    
-cloudcell-2026-12-09-GTWs_20261208.ics.xlsx                                                                                                                                                                 100% 6824     3.4MB/s   00:00    
-cloudcell-2026-12-10-GTWs_20261209.ics.xlsx                                                                                                                                                                 100% 7254     3.2MB/s   00:00    
-tektelic-2026-12-10-GTWs_20261209_tek.ics.xlsx                                                                                                                                                              100% 5068     2.8MB/s   00:00    
-cloudcell-2026-12-11-GTWs_20261210.ics.xlsx                                                                                                                                                                 100% 6815     2.5MB/s   00:00    
-cloudcell-2026-12-11-GTWs_20261210_odu.ics.xlsx                                                                                                                                                             100% 5026     2.6MB/s   00:00    
-2026-12-12-GTWs_20261211.ics.xlsx                                                                                                                                                                           100% 7357     2.8MB/s   00:00    
-running: scp 2026-12-12-GTWs_20261211.ics.csv 2026-12-12-ics-precommission.csv 2026-12-12-tpe-import-gw.csv ycawidro@dell13.home:~/git/migration-sa/
-2026-12-12-GTWs_20261211.ics.csv                                                                                                                                                                            100%   13KB   2.1MB/s   00:00    
-2026-12-12-ics-precommission.csv                                                                                                                                                                            100%   20     7.7KB/s   00:00    
-2026-12-12-tpe-import-gw.csv        
 ```
 
 **NOTE:** some of the steps (basically scp) can fail if you cannot access the webserver where the status page is hosted
 
 - In ICS, pre-commission all the **none Basics Station** gateways (i.e. no Cloudcell no Piconext):
+```
+grep -v '0016CO-' GTWs_20261211.ics.csv
+```
+
 - Since GTWs_20261211.ics.csv has no owner key update the owner key from previous pre-comission step
 ```
 ./change-owner-key.py -i  GTWs_20261211.ics.csv --owner XXXXX
 ```
 
 **NOTE:** this particular batch is Cloudcell only so it is not needed
+
+
+- In ICS **Commissioning** add base station in BULK using 
+```
+grep -v '0016CO-' GTWs_20261211.ics.csv > GTWs_20261211.ics.lrr.csv
+```
 
 - Prepare the call call #2
 ```
