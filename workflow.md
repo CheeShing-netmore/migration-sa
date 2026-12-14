@@ -37,7 +37,7 @@ grep -v '0016CO-' GTWs_20261211.ics.csv
 
 - Since GTWs_20261211.ics.csv has no owner key update the owner key from previous pre-comission step
 ```
-./change-owner-key.py -i  GTWs_20261211.ics.csv --owner XXXXX
+./change-owner-key.py -i  GTWs_20261211.ics.csv --owner WQM6VX
 ```
 
 **NOTE:** this particular batch is Cloudcell only so it is not needed
@@ -50,7 +50,7 @@ grep -v '0016CO-' GTWs_20261211.ics.csv > GTWs_20261211.ics.lrr.csv
 
 - Prepare the call call #2
 ```
-$ ./prepare-migration.py -c platform-sa-netmore-sa-public-network.json -i GTWs_20261211.ics.csv --prefix 2026-12-12 --eui GTWs_20261211.xlsx --status sa.json
+$ ./prepare-migration.py -c platform-sa-netmore-sa-public-network.json -i GTWs_20261211.ics.csv --prefix 2026-12-12 --eui GTWs_20261211.xlsx --status sa.json --local
 [Same output log as with call #1]
 ```
 
@@ -114,11 +114,11 @@ if you want to run the play book only for ABCDEABCDE00 and ABCDEABCDE01
 - Dryrun
 Here I saw that some are not reachable:
 ```
-ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini migration.yaml --limit 'all:!B0FD0B70025E0000:!B0FD0B7001480000:!B0FD0B7000F80000:!B0FD0B7001A10000:!B0FD0B70004A0000:!B0FD0B7000470000:!B0FD0B70027E0000:!B0FD0B7004280000'
+ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini migration.yaml --limit 'all:!B0FD0B70025E0000:!B0FD0B7001480000:!B0FD0B7000F80000:!B0FD0B7001A10000:!B0FD0B70004A0000:!B0FD0B7000470000:!B0FD0B70027E0000:!B0FD0B7004280000:!A8C246FFFE39938B'
 ```
 - Execution
 ```
-ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini migration.yaml -e migrate=true --limit 'all:!B0FD0B70025E0000:!B0FD0B7001480000:!B0FD0B7000F80000:!B0FD0B7001A10000:!B0FD0B70004A0000:!B0FD0B7000470000:!B0FD0B70027E0000:!B0FD0B7004280000'
+ansible-playbook -i hosts/2026-12-12-GTWs_20261211.ics.ini migration.yaml -e migrate=true --limit 'all:!B0FD0B70025E0000:!B0FD0B7001480000:!B0FD0B7000F80000:!B0FD0B7001A10000:!B0FD0B70004A0000:!B0FD0B7000470000:!B0FD0B70027E0000:!B0FD0B7004280000:!A8C246FFFE39938B'
 ```
 
 
