@@ -32,7 +32,7 @@ updated sa.json
 
 - In ICS, pre-commission all the **none Basics Station** gateways (i.e. no Cloudcell no Piconext):
 ```
-grep -v '0016CO-' GTWs_20261211.ics.csv
+grep -v '0016C0-' GTWs_20261211.ics.csv
 ```
 
 - Since GTWs_20261211.ics.csv has no owner key update the owner key from previous pre-comission step
@@ -45,7 +45,7 @@ grep -v '0016CO-' GTWs_20261211.ics.csv
 
 - In ICS **Commissioning** add base station in BULK using 
 ```
-grep -v '0016CO-' GTWs_20261211.ics.csv > GTWs_20261211.ics.lrr.csv
+grep -v '0016C0-' GTWs_20261211.ics.csv > GTWs_20261211.ics.lrr.csv
 ```
 
 - Prepare the call call #2
